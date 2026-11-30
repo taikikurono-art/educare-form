@@ -177,11 +177,18 @@
     var btn = $('send'); btn.disabled = true; btn.textContent = '送信しています…';
     post('absenceSubmit', body).then(function(r){
       if (!r || !r.ok) throw new Error((r && r.error) || '送信できませんでした。');
-      var sent = Promise.resolve(false);
-      try { if (window.liff && liff.isInClient && liff.isInClient()) sent = liff.sendMessages([{ type:'text', text: r.text }]).then(function(){ return true; }, function(){ return false; }); } catch (x) {}
+      var sent = Promise.resolve(false), why = '';
+      try {
+        var ctx = (window.liff && liff.getContext && liff.getContext()) || {};
+        why = 'LINEの外で開いています';
+        if (window.liff && liff.isInClient && liff.isInClient()) {
+          why = '開いた場所：' + (ctx.type || '不明');
+          sent = liff.sendMessages([{ type:'text', text: r.text }]).then(function(){ return true; }, function(e){ why += '／' + ((e && (e.code || e.message)) || 'error'); return false; });
+        }
+      } catch (x) { why += '／' + x; }
       return sent.then(function(ok){
         show('form', false); $('done-text').textContent = r.text;
-        $('done-note').textContent = ok ? 'トークにも同じ内容を送りました。' : '連絡は記録されました。トークへの自動送信はできなかったので、念のためこの内容をトークでもお知らせください。';
+        $('done-note').textContent = ok ? 'トークにも同じ内容を送りました。' : '連絡は記録されました。トークへの自動送信はできなかったので、念のためこの内容をトークでもお知らせください。（' + why + '）';
         show('done', true); window.scrollTo(0, 0);
       });
     }).catch(function(err){
