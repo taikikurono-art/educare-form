@@ -994,7 +994,9 @@ function fillClassSelect(programSelect, classSelect, fmt){
     });
     return false;
   }
-  var filtered = allClasses.filter(function(c){ return c.program === programSelect.value; });
+  // 体験フォームは「体験受入○」、入会・お支払い登録は「入会受入○」のクラスだけ出す（教室マスタの列で切り替え）
+  var isTrial = classSelect.id === 'classId';
+  var filtered = allClasses.filter(function(c){ return c.program === programSelect.value && (isTrial ? c.trialOk !== false : c.enrollOk !== false); });
   if (filtered.length === 0) { classSelect.innerHTML = '<option value="">該当クラスがありません</option>'; return false; }
   classSelect.innerHTML = '<option value="">選択してください</option>';
   filtered.forEach(function(c){
