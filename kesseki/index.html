@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>欠席・遅刻の連絡｜educare</title>
+<script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<style>
+  :root{--bg:#f6f7f4;--card:#fff;--ink:#23302a;--sub:#66736c;--line:#dfe6df;--green:#2e7d57;--green-d:#1f5e41;--green-soft:#e7f4ec;--orange:#d9791f;--orange-soft:#fdf1e4;}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;line-height:1.7;font-size:15px;-webkit-text-size-adjust:100%}
+  .wrap{max-width:520px;margin:0 auto;padding:18px 16px 56px}
+  h1{font-size:19px;text-align:center;margin:6px 0 14px;color:var(--green-d)}
+  .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 15px;margin-bottom:12px}
+  .ttl{font-weight:700;font-size:15px;margin:0 0 9px;color:var(--green-d)}
+  .ttl small{font-weight:500;color:var(--sub);font-size:12.5px;margin-left:6px}
+  .opts{display:flex;flex-wrap:wrap;gap:8px}
+  .opt{flex:1 1 45%;min-width:0;padding:12px 8px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font-family:inherit;font-size:15px;font-weight:700;color:var(--ink);cursor:pointer;text-align:center}
+  .opt.wide{flex-basis:100%;text-align:left;padding:11px 13px}
+  .opt small{display:block;font-weight:500;font-size:12.5px;color:var(--sub)}
+  .opt.on{border-color:var(--green);background:var(--green-soft);color:var(--green-d)}
+  .opt.late.on{border-color:var(--orange);background:var(--orange-soft);color:#8a4b12}
+  .opt.sm{flex:0 1 auto;padding:8px 13px;font-size:14px;font-weight:500}
+  input[type=text],input[type=date],select,textarea{width:100%;font-size:16px;padding:11px;border:1px solid var(--line);border-radius:10px;background:#fff;font-family:inherit;color:var(--ink)}
+  textarea{min-height:64px}
+  label.lb{display:block;font-size:13px;font-weight:700;margin:10px 0 4px}
+  .btn{display:block;width:100%;padding:15px;border-radius:14px;border:0;background:var(--green);color:#fff;font-family:inherit;font-size:16px;font-weight:700;cursor:pointer;margin-top:6px}
+  .btn:disabled{opacity:.5}
+  .btn.ghost{background:#ebeee9;color:#4a554f}
+  .note{font-size:13px;color:var(--sub);margin:8px 2px 0}
+  .err{font-size:14px;color:#8b2b2b;background:#fbecec;border-radius:10px;padding:10px 12px;margin:0 0 12px}
+  .done{text-align:center;padding:26px 16px}
+  .done .mark{width:56px;height:56px;border-radius:50%;background:var(--green-soft);color:var(--green);font-size:30px;line-height:56px;margin:0 auto 10px}
+  .done pre{text-align:left;white-space:pre-wrap;font-family:inherit;background:#f7f8f5;border-radius:10px;padding:11px 13px;margin:14px 0 0;font-size:14px}
+  .hide{display:none!important}
+  .loading{text-align:center;color:var(--sub);padding:40px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>欠席・遅刻の連絡</h1>
+  <div id="loading" class="loading">読み込んでいます…</div>
+  <div id="err" class="err hide"></div>
+
+  <form id="form" class="hide" novalidate>
+    <div class="box" id="child-box">
+      <p class="ttl">お子さま・クラス</p>
+      <div class="opts" id="children"></div>
+      <div id="manual" class="hide">
+        <label class="lb" for="m-name">お子さまのお名前</label>
+        <input type="text" id="m-name" placeholder="例：じゃんぷ たろう" autocomplete="off">
+        <label class="lb" for="m-class">クラス</label>
+        <select id="m-class"><option value="">選んでください</option></select>
+      </div>
+    </div>
+
+    <div class="box">
+      <p class="ttl">どちらの連絡ですか</p>
+      <div class="opts">
+        <button type="button" class="opt" data-kind="欠席">欠席</button>
+        <button type="button" class="opt late" data-kind="遅刻">遅刻</button>
+      </div>
+    </div>
+
+    <div class="box">
+      <p class="ttl">日にち</p>
+      <div class="opts" id="dates"></div>
+      <div id="date-free" class="hide">
+        <input type="date" id="date-input">
+      </div>
+      <p class="note" id="date-note"></p>
+    </div>
+
+    <div class="box">
+      <p class="ttl">理由<small>選ばなくても送れます</small></p>
+      <div class="opts" id="reasons">
+        <button type="button" class="opt sm" data-reason="体調不良">体調不良</button>
+        <button type="button" class="opt sm" data-reason="家庭の都合">家庭の都合</button>
+        <button type="button" class="opt sm" data-reason="園・学校の行事">園・学校の行事</button>
+        <button type="button" class="opt sm" data-reason="その他">その他</button>
+      </div>
+      <label class="lb" for="note">ひとこと<span style="font-weight:500;color:var(--sub)">（遅刻の場合は、着く時間の目安など）</span></label>
+      <textarea id="note" maxlength="200"></textarea>
+    </div>
+
+    <button type="submit" class="btn" id="send">この内容で連絡する</button>
+    <p class="note">送信すると、このLINEのトークに連絡内容が自動で入ります。</p>
+  </form>
+
+  <div id="done" class="box done hide">
+    <div class="mark">✓</div>
+    <b id="done-title">ご連絡を受け付けました</b>
+    <pre id="done-text"></pre>
+    <p class="note" id="done-note"></p>
+    <button type="button" class="btn ghost" id="close" style="margin-top:16px">とじる</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  var GAS_URL = 'https://script.google.com/macros/s/AKfycbxw3QIzqUsoYhlh7bp25SpKwWY6u5TpuwyheGiPZ7Cxi_IM_QyyZDcqwA4xiyUPN9uo/exec';
+  var LIFF_ID = '2011170601-J2uFdF1V';
+  var WD = ['日','月','火','水','木','金','土'];
+  var st = { uid:'', name:'', children:[], classes:[], sel:null, kind:'', date:'', reason:'' };
+  function $(id){ return document.getElementById(id); }
+  function show(id, on){ $(id).classList.toggle('hide', !on); }
+  function fail(msg){ show('loading', false); var e = $('err'); e.textContent = msg; show('err', true); }
+  function post(action, body){
+    return fetch(GAS_URL + '?action=' + action, { method:'POST', body: JSON.stringify(body || {}) }).then(function(r){ return r.json(); });
+  }
+  function dayLabel(s){ var p = s.split('-'); var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2])); return (d.getMonth() + 1) + '/' + d.getDate() + '（' + WD[d.getDay()] + '）'; }
+  function todayStr(){ var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function pick(container, btn){ container.querySelectorAll('.opt').forEach(function(b){ b.classList.toggle('on', b === btn); }); }
+
+  function renderDates(dates){
+    var box = $('dates'); box.innerHTML = ''; st.date = '';
+    var has = dates && dates.length;
+    show('date-free', !has); box.classList.toggle('hide', !has);
+    $('date-note').textContent = has ? '' : 'レッスンの日にちを選んでください。';
+    if (!has) { $('date-input').value = ''; $('date-input').min = todayStr(); return; }
+    dates.forEach(function(d, i){
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'opt'; b.textContent = dayLabel(d) + (d === todayStr() ? '・今日' : '');
+      b.addEventListener('click', function(){ st.date = d; pick(box, b); });
+      box.appendChild(b);
+      if (i === 0) { st.date = d; b.classList.add('on'); }
+    });
+  }
+  function selectChild(c, btn){
+    st.sel = c; if (btn) pick($('children'), btn);
+    show('manual', !c);
+    if (c) renderDates(c.dates || []); else renderDates([]);
+  }
+  function render(){
+    var box = $('children'); box.innerHTML = '';
+    st.children.forEach(function(c){
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'opt wide';
+      b.appendChild(document.createTextNode(c.childName));
+      var s = document.createElement('small'); s.textContent = c.classLabel; b.appendChild(s);
+      b.addEventListener('click', function(){ selectChild(c, b); });
+      box.appendChild(b);
+    });
+    var sel = $('m-class');
+    st.classes.forEach(function(c){ var o = document.createElement('option'); o.value = c.id; o.textContent = c.label; sel.appendChild(o); });
+    if (st.children.length) {
+      var other = document.createElement('button'); other.type = 'button'; other.className = 'opt wide'; other.textContent = 'ここにないお子さま・クラス';
+      other.addEventListener('click', function(){ selectChild(null, other); });
+      box.appendChild(other);
+      if (st.children.length === 1) selectChild(st.children[0], box.firstChild);
+    } else {
+      box.classList.add('hide'); selectChild(null, null);
+      if (st.remembered) { $('m-name').value = st.remembered.childName || ''; sel.value = st.remembered.classId || ''; if (sel.value) loadDates(sel.value); }
+    }
+    show('loading', false); show('form', true);
+  }
+  function loadDates(classId){
+    if (!classId) { renderDates([]); return; }
+    post('absenceDates', { classId: classId }).then(function(r){ if (!st.sel && $('m-class').value === classId) renderDates((r && r.dates) || []); }).catch(function(){ renderDates([]); });
+  }
+  $('m-class').addEventListener('change', function(){ loadDates(this.value); });
+  document.querySelectorAll('[data-kind]').forEach(function(b){ b.addEventListener('click', function(){ st.kind = b.getAttribute('data-kind'); pick(b.parentNode, b); }); });
+  document.querySelectorAll('[data-reason]').forEach(function(b){ b.addEventListener('click', function(){
+    var v = b.getAttribute('data-reason'); if (st.reason === v) { st.reason = ''; b.classList.remove('on'); } else { st.reason = v; pick(b.parentNode, b); }
+  }); });
+
+  $('form').addEventListener('submit', function(e){
+    e.preventDefault(); show('err', false);
+    var date = st.date || $('date-input').value;
+    var body = { lineUserId: st.uid, lineName: st.name, kind: st.kind, date: date, reason: st.reason, note: $('note').value.trim() };
+    if (st.sel) { body.memberId = st.sel.memberId; body.childName = st.sel.childName; body.classId = st.sel.classId; }
+    else { body.childName = $('m-name').value.trim(); body.classId = $('m-class').value; }
+    var msg = '';
+    if (!body.childName || !body.classId) msg = 'お子さまとクラスを選んでください。';
+    else if (!body.kind) msg = '欠席か遅刻かを選んでください。';
+    else if (!body.date) msg = '日にちを選んでください。';
+    if (msg) { var er = $('err'); er.textContent = msg; show('err', true); window.scrollTo(0, 0); return; }
+    var btn = $('send'); btn.disabled = true; btn.textContent = '送信しています…';
+    post('absenceSubmit', body).then(function(r){
+      if (!r || !r.ok) throw new Error((r && r.error) || '送信できませんでした。');
+      var sent = Promise.resolve(false);
+      try { if (window.liff && liff.isInClient && liff.isInClient()) sent = liff.sendMessages([{ type:'text', text: r.text }]).then(function(){ return true; }, function(){ return false; }); } catch (x) {}
+      return sent.then(function(ok){
+        show('form', false); $('done-text').textContent = r.text;
+        $('done-note').textContent = ok ? 'トークにも同じ内容を送りました。' : '連絡は記録されました。トークへの自動送信はできなかったので、念のためこの内容をトークでもお知らせください。';
+        show('done', true); window.scrollTo(0, 0);
+      });
+    }).catch(function(err){
+      btn.disabled = false; btn.textContent = 'この内容で連絡する';
+      var er = $('err'); er.textContent = (err && err.message) || '送信できませんでした。時間をおいてもう一度お試しください。'; show('err', true); window.scrollTo(0, 0);
+    });
+  });
+  $('close').addEventListener('click', function(){ try { if (window.liff && liff.isInClient && liff.isInClient()) { liff.closeWindow(); return; } } catch (e) {} window.close(); });
+
+  function start(profile){
+    st.uid = (profile && profile.userId) || ''; st.name = (profile && profile.displayName) || '';
+    post('absenceInit', { lineUserId: st.uid }).then(function(r){
+      if (!r || !r.ok) throw new Error('init');
+      st.children = r.children || []; st.classes = r.classes || []; st.remembered = r.remembered || null; render();
+    }).catch(function(){ fail('読み込めませんでした。電波のよい場所で、もう一度開いてください。'); });
+  }
+  if (window.__KESSEKI_MOCK__) { st.uid = 'mock'; st.children = window.__KESSEKI_MOCK__.children; st.classes = window.__KESSEKI_MOCK__.classes; render(); return; }
+  if (!window.liff) { fail('LINEの読み込みに失敗しました。もう一度開いてください。'); return; }
+  liff.init({ liffId: LIFF_ID }).then(function(){
+    if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
+    return liff.getProfile().then(start, function(){ start(null); });
+  }).catch(function(){ fail('LINEの読み込みに失敗しました。LINEのメニューから、もう一度開いてください。'); });
+})();
+</script>
+</body>
+</html>
