@@ -1061,7 +1061,9 @@ document.getElementById('classId').addEventListener('change', function() {
   dateSelect.innerHTML = '<option value="">読み込み中…</option>';
   google.script.run.withSuccessHandler(function(dates) {
     if (!dates || dates.length === 0) {
-      dateSelect.innerHTML = '<option value="">直近の空きがありません。事務局までお問い合わせください</option>';
+      dateSelect.innerHTML = /^KSCA/.test(document.getElementById('classId').value)
+        ? '<option value="">定員に達しました。次回のご案内をお待ちください</option>'
+        : '<option value="">直近の空きがありません。事務局までお問い合わせください</option>';
       return;
     }
     dateSelect.innerHTML = '<option value="">選択してください</option>';
@@ -1098,7 +1100,14 @@ document.getElementById('trial-form').addEventListener('submit', function(e) {
     document.getElementById('step-done').style.display = 'block';
     lineSelfReport('【体験申込】送信しました\n' + classLabel + '\n希望日：' + fmtDateJa(payload.date) + '\nお子さま：' + payload.childName);
   }).withFailureHandler(function(err){
-    alert('送信に失敗しました。お手数ですが事務局までご連絡ください（' + (err && err.message ? err.message : err) + '）');
+    var msg = (err && err.message) ? err.message : String(err);
+    if (/定員/.test(msg)) {
+      // 送信の直前に満員になった場合：受け付けず、日付の候補を取り直す
+      alert(msg);
+      document.getElementById('classId').dispatchEvent(new Event('change'));
+      return;
+    }
+    alert('送信に失敗しました。お手数ですが事務局までご連絡ください（' + msg + '）');
   }).submitTrial(payload);
 });
 
