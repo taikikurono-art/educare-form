@@ -386,6 +386,21 @@
     <div class="card">
       <p class="card-title">その他（任意）</p>
       <div class="field">
+        <label>クスカ・JUMP UPを、何で知りましたか？（いくつでも・任意）</label>
+        <div class="pay-options" id="source-group">
+          <label><input type="checkbox" name="source" value="園のチラシ"> 園で配られたチラシ・お知らせ</label>
+          <label><input type="checkbox" name="source" value="友だち・知り合い"> 友だち・知り合いから聞いた</label>
+          <label><input type="checkbox" name="source" value="紹介カード"> 会員の方から紹介カードをもらった</label>
+          <label><input type="checkbox" name="source" value="インスタ投稿"> インスタグラムの投稿</label>
+          <label><input type="checkbox" name="source" value="インスタ広告"> インスタグラムの広告</label>
+          <label><input type="checkbox" name="source" value="おでかけ情報サイト"> おでかけ情報サイト（いこーよ など）</label>
+          <label><input type="checkbox" name="source" value="ホームページ"> ホームページ（検索して見つけた）</label>
+          <label><input type="checkbox" name="source" value="LINE"> LINEのお知らせ</label>
+          <label><input type="checkbox" name="source" value="その他"> その他</label>
+        </div>
+      </div>
+
+      <div class="field">
         <label for="referrer">ご紹介者様のお名前（任意）</label>
         <input type="text" id="referrer">
       </div>
@@ -792,6 +807,18 @@
  * Apps Script バックエンドとの通信（GitHub Pages 用）
  * google.script.run と同じ書き方で呼べる薄いシム
  * ========================================================= */
+/* P-16：リンクの印（?src=…）を開いた時点で取っておく（LINEログインで画面を行き来しても消えないように） */
+var TRIAL_SRC = (function(){
+  function pick(){
+    var q = new URLSearchParams(location.search), v = q.get('src');
+    if (!v && q.get('liff.state')) { try { v = new URLSearchParams(decodeURIComponent(q.get('liff.state')).replace(/^[^?]*\?/, '')).get('src'); } catch(e){} }
+    return (v || '').replace(/[^a-z0-9_]/gi, '').slice(0, 20);
+  }
+  var v = pick();
+  try { if (v) sessionStorage.setItem('educare_src', v); else v = sessionStorage.getItem('educare_src') || ''; } catch(e){}
+  return v;
+})();
+
 const GAS_URL = 'https://script.google.com/macros/s/AKfycbxw3QIzqUsoYhlh7bp25SpKwWY6u5TpuwyheGiPZ7Cxi_IM_QyyZDcqwA4xiyUPN9uo/exec';
 
 function gasCall(fn, args) {
@@ -1087,6 +1114,8 @@ document.getElementById('trial-form').addEventListener('submit', function(e) {
     gender: (document.querySelector('input[name=gender]:checked') || {}).value || '',
     grade: document.getElementById('grade').value,
     referrer: document.getElementById('referrer').value,
+    source: Array.prototype.map.call(document.querySelectorAll('input[name=source]:checked'), function(c){ return c.value; }).join('、'),
+    src: TRIAL_SRC,
     note: document.getElementById('note').value,
     lineUserId: lineProfile ? lineProfile.userId : '',
     lineName: lineProfile ? lineProfile.displayName : ''
