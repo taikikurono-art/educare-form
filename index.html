@@ -1102,8 +1102,15 @@ document.getElementById('classId').addEventListener('change', function() {
   }).getAvailableDates(this.value);
 });
 
+var trialSending = false; // 送信中フラグ（二重送信を止める）
 document.getElementById('trial-form').addEventListener('submit', function(e) {
   e.preventDefault();
+  if (trialSending) return;
+  trialSending = true;
+  var tBtn = document.querySelector('#trial-form button[type=submit]');
+  var tBtnText = tBtn ? tBtn.textContent : '';
+  if (tBtn) { tBtn.disabled = true; tBtn.textContent = '送信しています…'; }
+  function tBtnReset(){ trialSending = false; if (tBtn) { tBtn.disabled = false; tBtn.textContent = tBtnText; } }
   const payload = {
     email: document.getElementById('email').value,
     program: document.getElementById('program').value,
@@ -1130,6 +1137,7 @@ document.getElementById('trial-form').addEventListener('submit', function(e) {
     lineSelfReport('【体験申込】送信しました\n' + classLabel + '\n希望日：' + fmtDateJa(payload.date) + '\nお子さま：' + payload.childName);
   }).withFailureHandler(function(err){
     var msg = (err && err.message) ? err.message : String(err);
+    tBtnReset();
     if (/定員/.test(msg)) {
       // 送信の直前に満員になった場合：受け付けず、日付の候補を取り直す
       alert(msg);
