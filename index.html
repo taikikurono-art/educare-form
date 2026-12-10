@@ -322,6 +322,10 @@
     <div class="card">
       <p class="card-title">ご連絡先</p>
       <div class="field">
+        <label for="parentName">保護者様のお名前 *</label>
+        <input type="text" id="parentName" required placeholder="例：山田 太郎">
+      </div>
+      <div class="field">
         <label for="email">メールアドレス *</label>
         <input type="email" id="email" required>
       </div>
@@ -1112,6 +1116,7 @@ document.getElementById('trial-form').addEventListener('submit', function(e) {
   if (tBtn) { tBtn.disabled = true; tBtn.textContent = '送信しています…'; }
   function tBtnReset(){ trialSending = false; if (tBtn) { tBtn.disabled = false; tBtn.textContent = tBtnText; } }
   const payload = {
+    parentName: document.getElementById('parentName').value.trim(),
     email: document.getElementById('email').value,
     program: document.getElementById('program').value,
     classId: document.getElementById('classId').value,
