@@ -1001,7 +1001,7 @@ let LIFF_ID = '';
 let lineProfile = null;
 let allClasses = [];
 var EX_CLASS_IDS = {};   // ココロネ「学童以外」（-EX）のクラス。一覧には出さず、学童の質問で切り替える
-// 同じクラスIDの中で時間が2つに分かれる教室。体験フォームだけ、別々の選択肢として出す（クラスIDは同じまま＝月謝・名簿に影響なし）
+// 同じクラスIDの中で時間が2つに分かれる教室。体験・入会フォームで、別々の選択肢として出す（クラスIDは同じまま＝月謝・名簿に影響なし）
 var TRIAL_SLOTS = {
   'JMP-KOKORONE-GYM': [
     { slot: 'acro', name: '体操・アクロバットクラス（小学生）', start: '16:10', end: '16:55' },
@@ -1038,7 +1038,7 @@ function fillClassSelect(programSelect, classSelect, fmt){
   if (filtered.length === 0) { classSelect.innerHTML = '<option value="">該当クラスがありません</option>'; return false; }
   classSelect.innerHTML = '<option value="">選択してください</option>';
   filtered.forEach(function(c){
-    ((isTrial && TRIAL_SLOTS[c.id]) || [null]).forEach(function(s){
+    ((classSelect.id !== 'm-classId' && TRIAL_SLOTS[c.id]) || [null]).forEach(function(s){
       var opt = document.createElement('option');
       opt.value = c.id;
       if (s) opt.setAttribute('data-slot', s.slot);
@@ -1247,6 +1247,7 @@ document.addEventListener('DOMContentLoaded', initLiff);
     prog.dispatchEvent(new Event('change'));
     var cls = document.getElementById('e-classId');
     cls.value = p.classId || '';
+    if (p.slot) Array.prototype.forEach.call(cls.options, function(o){ if (o.value === p.classId && o.getAttribute('data-slot') === p.slot) cls.selectedIndex = o.index; });
     if (cls.value) cls.dispatchEvent(new Event('change'));
     var agree = document.getElementById('e-agree'); if (agree) agree.checked = false;
     showOnly('enroll-form');
@@ -1626,6 +1627,7 @@ document.addEventListener('DOMContentLoaded', initLiff);
         email: document.getElementById('e-email').value,
         program: document.getElementById('e-program').value,
         classId: document.getElementById('e-classId').value,
+        slot: (classOpt && classOpt.getAttribute('data-slot')) || '',
         classLabel: classLabel,
         startDate: (eStartSel.style.display !== 'none' ? eStartSel.value : eStartInp.value),
         childName: document.getElementById('e-childName').value,
