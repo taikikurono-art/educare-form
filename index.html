@@ -1001,6 +1001,13 @@ let LIFF_ID = '';
 let lineProfile = null;
 let allClasses = [];
 var EX_CLASS_IDS = {};   // ココロネ「学童以外」（-EX）のクラス。一覧には出さず、学童の質問で切り替える
+// 同じクラスIDの中で時間が2つに分かれる教室。体験フォームだけ、別々の選択肢として出す（クラスIDは同じまま＝月謝・名簿に影響なし）
+var TRIAL_SLOTS = {
+  'JMP-KOKORONE-GYM': [
+    { slot: 'acro', name: '体操・アクロバットクラス（小学生）', start: '16:10', end: '16:55' },
+    { slot: 'challenge', name: '体操・技チャレンジクラス（小学生）', start: '17:10', end: '17:55' }
+  ]
+};
 const LIFF_ID_DEFAULT = '2011170601-J2uFdF1V';
 
 // 教室一覧は、ページを開いた瞬間から読み込み開始（LINEログインと同時に進める）。失敗したら1回だけやり直す
@@ -1031,10 +1038,13 @@ function fillClassSelect(programSelect, classSelect, fmt){
   if (filtered.length === 0) { classSelect.innerHTML = '<option value="">該当クラスがありません</option>'; return false; }
   classSelect.innerHTML = '<option value="">選択してください</option>';
   filtered.forEach(function(c){
-    var opt = document.createElement('option');
-    opt.value = c.id;
-    opt.textContent = fmt(c);
-    classSelect.appendChild(opt);
+    ((isTrial && TRIAL_SLOTS[c.id]) || [null]).forEach(function(s){
+      var opt = document.createElement('option');
+      opt.value = c.id;
+      if (s) opt.setAttribute('data-slot', s.slot);
+      opt.textContent = fmt(s ? Object.assign({}, c, s) : c);
+      classSelect.appendChild(opt);
+    });
   });
   return true;
 }
@@ -1120,6 +1130,7 @@ document.getElementById('trial-form').addEventListener('submit', function(e) {
     email: document.getElementById('email').value,
     program: document.getElementById('program').value,
     classId: document.getElementById('classId').value,
+    slot: ((document.getElementById('classId').selectedOptions || [])[0] || document.createElement('option')).getAttribute('data-slot') || '',
     date: document.getElementById('date').value,
     childName: document.getElementById('childName').value,
     childKana: document.getElementById('childKana').value,
